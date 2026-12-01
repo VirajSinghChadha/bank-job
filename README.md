@@ -4,7 +4,7 @@ Drill the vault, bag the cash, load **$40,000** into the getaway van. Guards spo
 alarm (GTA-style wanted stars), and police arrive in waves (SWAT later). 1–4 players, or solo.
 
 ## Controls
-Desktop: WASD move · Shift sprint · mouse look (click to capture) · click shoot · **E** use (hold) · R reload · 1/2/3 or wheel = pistol/SMG/shotgun.
+Desktop: WASD move · Shift sprint · move cursor to screen edges to turn (Q toggles mouse-lock look) · click shoot · **E** use (hold) · R reload · 1/2/3 or wheel = pistol/SMG/shotgun.
 Revive downed teammates by holding E on them.
 Phone/tablet: left thumb = move, drag right side = look, FIRE / E / R / GUN / RUN buttons.
 

@@ -65,5 +65,5 @@ Render.hud = function (me) {
     c.font = '900 italic 24px Impact, sans-serif'; outText(c, me.dead ? 'SPECTATING' : 'BLEEDING OUT IN ' + Math.max(0, Math.round(me.bleed)) + 's — WAIT FOR A REVIVE', W / 2, H / 2 + 64, '#fff', 5);
   }
   if (Net.mode === 'client') { c.textAlign = 'left'; c.font = '700 12px Arial'; outText(c, 'PING ' + Math.round(Net.rtt) + 'ms', 20, H - 14, Net.rtt > 150 ? '#ff5a4d' : '#8fd35a', 3); }
-  if (running && !Input.locked && !document.body.classList.contains('touch') && !Game.over) { c.textAlign = 'center'; c.font = '900 italic 28px Impact, sans-serif'; outText(c, 'CLICK TO CAPTURE MOUSE', W / 2, H / 2 - 100, '#fff', 6); }
+  if (running && !document.body.classList.contains('touch') && !Game.over) { c.textAlign = 'center'; c.font = '700 13px Arial'; outText(c, Input.locked ? 'MOUSE-LOCK LOOK · Q = back to cursor turning' : 'MOVE CURSOR TO LEFT/RIGHT TO TURN · UP/DOWN TO LOOK · Q = MOUSE-LOCK MODE', W / 2, H - 8, '#ddd', 3); }
 };
