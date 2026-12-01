@@ -192,8 +192,10 @@ Input.cx = 0; Input.cy = 0; Input.lockMode = false;
 addEventListener('mousemove', (e) => {
   Input.cx = (e.clientX / innerWidth - 0.5) * 2; Input.cy = (e.clientY / innerHeight - 0.5) * 2;
   if (!Input.locked) return; const m = myPlayer(); if (!m || m.down || m.dead || !running) return;
-  m.a += e.movementX * 0.0022; Input.pitch = clamp(Input.pitch - e.movementY * 0.0022, -1.3, 1.3);
+  const k = 0.0022 * Input.sens; m.a += e.movementX * k; Input.pitch = clamp(Input.pitch - e.movementY * k, -1.3, 1.3);
 });
+Input.sens = +(localStorage.getItem('bh_sens') || 1);
+addEventListener('keydown', (e) => { if (e.key === '[' || e.key === ']') { Input.sens = clamp(Input.sens * (e.key === ']' ? 1.15 : 1 / 1.15), 0.2, 5); localStorage.setItem('bh_sens', Input.sens); Render.toast('Sensitivity ' + Input.sens.toFixed(2), '#fff'); } });
 document.addEventListener('pointerlockchange', () => { Input.locked = document.pointerLockElement === $('c'); if (!Input.locked) { Input.down = false; Input.fired = false; } });
 addEventListener('mousedown', (e) => {
   if (e.target.tagName !== 'CANVAS' || e.button !== 0 || !running || document.body.classList.contains('touch')) return;
