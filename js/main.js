@@ -194,23 +194,10 @@ addEventListener('mousemove', (e) => {
   if (!Input.locked) return; const m = myPlayer(); if (!m || m.down || m.dead || !running) return;
   m.a += e.movementX * 0.0022; Input.pitch = clamp(Input.pitch - e.movementY * 0.0022, -1.3, 1.3);
 });
-// cursor steering (default): move the cursor toward a screen edge to turn, up/down to look; centre = hold still
-(function cursorTurn() {
-  let last = performance.now();
-  (function loop(t) {
-    const dt = Math.min(0.05, (t - last) / 1000); last = t;
-    const m = typeof myPlayer === 'function' ? myPlayer() : null;
-    if (m && running && !Input.locked && !m.down && !m.dead && !document.body.classList.contains('touch')) {
-      const dz = 0.12, f = (v) => Math.abs(v) < dz ? 0 : Math.sign(v) * Math.pow((Math.abs(v) - dz) / (1 - dz), 1.6);
-      m.a += f(Input.cx) * 3.2 * dt; Input.pitch = clamp(Input.pitch - f(Input.cy) * 1.6 * dt, -1.3, 1.3);
-    }
-    requestAnimationFrame(loop);
-  })(last);
-})();
 document.addEventListener('pointerlockchange', () => { Input.locked = document.pointerLockElement === $('c'); if (!Input.locked) { Input.down = false; Input.fired = false; } });
-addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'q' && running && e.target.tagName !== 'INPUT') { if (Input.locked) document.exitPointerLock(); else $('c').requestPointerLock && $('c').requestPointerLock(); } });
 addEventListener('mousedown', (e) => {
   if (e.target.tagName !== 'CANVAS' || e.button !== 0 || !running || document.body.classList.contains('touch')) return;
+  if (!Input.locked) { $('c').requestPointerLock && $('c').requestPointerLock(); return; }
   Input.down = true;
 });
 addEventListener('mouseup', (e) => { if (e.button === 0) { Input.down = false; Input.fired = false; } });
