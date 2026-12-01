@@ -197,7 +197,7 @@ addEventListener('mousemove', (e) => {
 document.addEventListener('pointerlockchange', () => { Input.locked = document.pointerLockElement === $('c'); if (!Input.locked) { Input.down = false; Input.fired = false; } });
 addEventListener('mousedown', (e) => {
   if (e.target.tagName !== 'CANVAS' || e.button !== 0 || !running || document.body.classList.contains('touch')) return;
-  if (!Input.locked) { $('c').requestPointerLock && $('c').requestPointerLock(); return; }
+  if (!Input.locked) { const c_ = $('c'); try { const p = c_.requestPointerLock({ unadjustedMovement: true }); if (p && p.catch) p.catch(() => c_.requestPointerLock()); } catch (_) { c_.requestPointerLock(); } return; }
   Input.down = true;
 });
 addEventListener('mouseup', (e) => { if (e.button === 0) { Input.down = false; Input.fired = false; } });
