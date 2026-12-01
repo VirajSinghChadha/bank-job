@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>BANK JOB</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#fff}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #hud{pointer-events:none;z-index:2}
+  #c{cursor:crosshair}
+  .hidden{display:none!important}
+  .gta{font-family:Impact,"Arial Black",sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:1px}
+  #menu{position:fixed;inset:0;z-index:5;background:linear-gradient(180deg,#1a1440 0%,#8c3a6a 38%,#ff7a45 62%,#ffc874 80%,#2a1c2e 80.2%,#120d18 100%);overflow:hidden}
+  #sky{position:absolute;inset:0;width:100%;height:100%}
+  #panel{position:absolute;left:6vw;bottom:8vh;width:min(420px,88vw)}
+  #title{font-size:min(15vw,110px);line-height:.85;margin:0 0 8px;color:#fff;text-shadow:5px 5px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;transform:rotate(-3deg)}
+  #title span{color:#f5c518}
+  #tag{font-size:18px;margin:0 0 22px;color:#fff;text-shadow:2px 2px 0 #000}
+  input{width:100%;box-sizing:border-box;padding:11px 12px;border:3px solid #000;background:#f3f0e6;color:#000;font:700 16px Arial;margin-bottom:8px;text-transform:none}
+  button{display:block;width:100%;padding:11px 14px;border:3px solid #000;background:#111;color:#fff;font:italic 900 22px Impact,"Arial Black";text-transform:uppercase;letter-spacing:1px;cursor:pointer;margin-bottom:8px;text-align:left;box-shadow:5px 5px 0 #000;transition:transform .08s}
+  button:hover{transform:translate(-2px,-2px);background:#f5c518;color:#000} button:disabled{opacity:.5}
+  .row{display:flex;gap:8px}.row input{margin:0;flex:1}.row button{width:auto;margin:0;padding:8px 22px}
+  #err{color:#ffd0c8;min-height:20px;font-weight:700;text-shadow:2px 2px 0 #000;margin:4px 0}
+  .keys{font-size:12px;line-height:1.7;margin-top:10px;text-shadow:1px 1px 0 #000;background:#0008;padding:8px 10px}
+  kbd{background:#f3f0e6;color:#000;border-radius:3px;padding:0 5px;font-weight:700}
+  #invite{position:fixed;top:176px;right:18px;z-index:3;display:flex;gap:8px;align-items:center;background:#000a;padding:4px 10px;font:700 13px Arial}
+  #invite b{letter-spacing:3px;color:#f5c518;font-size:16px}
+  #invite button{display:inline-block;width:auto;margin:0;padding:3px 8px;font-size:13px;box-shadow:none;border-width:2px}
+  #end,#lost{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.6);text-align:center}
+  #endTitle{font-size:min(16vw,120px);margin:0;text-shadow:6px 6px 0 #000}
+  #endStats{line-height:1.9;margin:10px 0 18px;font-size:20px;text-shadow:2px 2px 0 #000}
+  #end button,#lost button{width:320px;text-align:center}
+  body.touch{touch-action:none;user-select:none;-webkit-user-select:none}
+  #touchUI{position:fixed;inset:0;z-index:4;pointer-events:none}
+  .stick{display:none;position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff8;background:#ffffff18}
+  .stick i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:#fffa}
+  .tbtn{position:fixed;width:64px;height:64px;border-radius:50%;background:#000a;border:3px solid #fff9;color:#fff;font:italic 900 16px Impact,Arial;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+  #bF{width:92px;height:92px;background:#d6362bcc;font-size:22px;right:28px;bottom:70px}
+  #bE{width:76px;height:76px;background:#f5c518dd;color:#000;font-size:24px;right:140px;bottom:50px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><canvas id="hud"></canvas>
+<div id="invite" class="hidden"><span>ROOM</span><b id="code"></b><button id="copy">Copy invite link</button><span id="ping" style="color:#bbb"></span></div>
+<div id="menu">
+  <canvas id="sky"></canvas>
+  <div id="panel">
+    <h1 id="title" class="gta">BANK <span>JOB</span></h1>
+    <p id="tag" class="gta">First-person heist · 1–4 players · runs in your browser</p>
+    <input id="name" maxlength="12" placeholder="Your name">
+    <button id="solo">Go it alone</button>
+    <button id="host">Host a crew</button>
+    <div class="row"><input id="room" maxlength="6" placeholder="ROOM CODE" style="text-transform:uppercase"><button id="join">Join</button></div>
+    <div id="err"></div>
+    <div class="keys"><kbd>WASD</kbd> move · <kbd>Shift</kbd> sprint · <kbd>Mouse</kbd> look · <kbd>Click</kbd> shoot · <kbd>E</kbd> use (hold) · <kbd>R</kbd> reload · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> guns<br>Drill the vault, bag $40,000, get it to the van. Aim for the head. Revive your crew with <kbd>E</kbd>.</div>
+  </div>
+</div>
+<div id="end" class="hidden"><h2 id="endTitle" class="gta"></h2><div id="endStats"></div><button id="again">Go again</button><div id="endWait" style="display:none;margin-bottom:8px">Waiting for the host…</div><button id="toMenu">Main menu</button></div>
+<div id="lost" class="hidden"><h2 class="gta" style="font-size:60px;margin:0 0 14px">Host left</h2><button id="lostBtn">Back to menu</button></div>
+<div id="touchUI" class="hidden">
+  <div id="stickM" class="stick"><i></i></div>
+  <div class="tbtn" id="bF">FIRE</div><div class="tbtn" id="bE">E</div>
+  <div class="tbtn" id="bR" style="right:28px;bottom:178px">R</div>
+  <div class="tbtn" id="bW" style="right:110px;bottom:178px">GUN</div>
+  <div class="tbtn" id="bS" style="left:24px;bottom:150px">RUN</div>
+</div>
+<script src="three.min.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="js/core.js?v=8"></script>
+<script src="js/fx.js?v=8"></script>
+<script src="js/sim.js?v=8"></script>
+<script src="js/net.js?v=8"></script>
+<script src="js/render.js?v=8"></script>
+<script src="js/view3d.js?v=8"></script>
+<script src="js/hud.js?v=8"></script>
+<script src="js/main.js?v=8"></script>
+<script>
+(function(){ // menu skyline
+  const c=document.getElementById('sky'),g=c.getContext('2d');
+  function draw(){ c.width=innerWidth; c.height=innerHeight; const W=c.width,H=c.height,gy=H*0.8; let s=3; const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+    const sun=g.createRadialGradient(W*0.72,gy,0,W*0.72,gy,H*0.35); sun.addColorStop(0,'#fff2b0'); sun.addColorStop(0.15,'#ffd070'); sun.addColorStop(1,'rgba(255,120,60,0)'); g.fillStyle=sun; g.fillRect(0,0,W,H);
+    for(const [col,hh,off] of [['#3a2347',0.3,0],['#1d1428',0.22,1]]){ g.fillStyle=col; let x=-20; while(x<W){ const w=30+r()*70,h=H*(hh*0.4+r()*hh); g.fillRect(x,gy-h,w,h+2); g.fillStyle='#ffcf7a55'; for(let i=0;i<w/14;i++)for(let j=0;j<h/18;j++) if(r()<0.18) g.fillRect(x+6+i*14,gy-h+6+j*18,5,7); g.fillStyle=col; x+=w+2; } }
+    g.fillStyle='#120d18'; g.fillRect(0,gy,W,H-gy); }
+  draw(); addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>
